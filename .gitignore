@@ -1,28 +1,52 @@
-# Build results
-[Bb]in/
-[Oo]bj/
-[Dd]ebug/
-[Rr]elease/
-
-# .NET Core
-*.user
-*.userosscache
-*.sln.docstates
-*.suo
-*.cache
-
-# Logs
-*.log
-logs/
-
-# IDE
-.vs/
-.vscode/
-*.swp
-*~
-
 # User-specific files
 *.rsuser
 *.suo
 *.user
+*.userosscache
 *.sln.docstates
+*.env
+
+# Mono auto generated files
+mono_crash.*
+
+# Build results
+**/bin/
+**/obj/
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+[Aa][Rr][Mm]64[Ee][Cc]/
+bld/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio
+.vs/
+
+# MSTest test Results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+
+# NuGet Packages
+*.nupkg
+**/[Pp]ackages/*
+
+# .NET Core
+project.lock.json
+*.log
+
+# Logs
+*.log
+
+# Rider
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
