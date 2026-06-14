@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/CSharpProjects/CtpData/SDK/CtpInterop/build/cmake_install.cmake",
+		"D:/CSharpProjects/CtpData/SDK/CtpInterop/build/CtpTradeInterop/cmake_install.cmake",
+		"D:/CSharpProjects/CtpData/SDK/CtpInterop/build/CtpTradeInterop_RohonReal/cmake_install.cmake",
+		"D:/CSharpProjects/CtpData/SDK/CtpInterop/build/CtpMdInterop/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

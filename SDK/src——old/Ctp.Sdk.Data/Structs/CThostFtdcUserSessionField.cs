@@ -1,0 +1,74 @@
+﻿using System.Runtime.InteropServices;
+
+namespace Ctp.Sdk.Data.Structs;
+
+/// <summary>
+///用户会话
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct CThostFtdcUserSessionField
+{
+    ///<summary>
+    ///前置编号
+    ///</summary>
+    public int FrontId;
+    ///<summary>
+    ///会话编号
+    ///</summary>
+    public int SessionId;
+    ///<summary>
+    ///经纪公司代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 11)]
+    public string BrokerId;
+    ///<summary>
+    ///用户代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)]
+    public string UserId;
+    ///<summary>
+    ///登录日期
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 9)]
+    public string LoginDate;
+    ///<summary>
+    ///登录时间
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 9)]
+    public string LoginTime;
+    /// <summary>
+    /// 保留的无效字段(IP地址)
+    /// </summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)]
+    public string Reserve1;    //6.5.1以上
+    ///<summary>
+    ///用户端产品信息
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 11)]
+    public string UserProductInfo;
+    ///<summary>
+    ///接口端产品信息
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 11)]
+    public string InterfaceProductInfo;
+    ///<summary>
+    ///协议信息
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 11)]
+    public string ProtocolInfo;
+    ///<summary>
+    ///Mac地址
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 21)]
+    public string MacAddress;
+    ///<summary>
+    ///登录备注
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 36)]
+    public string LoginRemark;
+    ///<summary>
+    ///IP地址
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 33)]
+    public string IPAddress;
+}

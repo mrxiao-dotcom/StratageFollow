@@ -1,0 +1,6 @@
+<Application x:Class="StrategyFollow.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             >
+    <!-- 主窗口在 App.xaml.cs OnStartup 中创建并绑定 ViewModel，勿使用 StartupUri，否则会重复弹出主窗口 -->
+</Application>

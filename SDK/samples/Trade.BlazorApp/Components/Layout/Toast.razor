@@ -1,0 +1,77 @@
+﻿@using Ctp.Sdk.Data.Fields
+@using System.Text.Json
+@using Trade.Client.Core
+@inject IJSRuntime JS
+@inject ITradeClient TradeClient
+@inject ILogger<Toast> Logger
+@implements IDisposable
+@rendermode InteractiveServer
+
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 5">
+    <div id="liveToast" class="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+            <strong class="me-auto">回报消息</strong>
+            <small>@callName</small>
+            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            @message
+        </div>
+    </div>
+</div>
+
+<script>
+    window.showToast = () => {
+    new bootstrap.Toast(document.querySelector('.toast')).show();
+    return 0;
+    };
+</script>
+
+@code {
+    private string callName = string.Empty;
+    private string message = string.Empty;
+
+    private async Task ShowToast()
+    {
+        await JS.InvokeAsync<int>("showToast");
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            TradeClient.ClientContext.OnCallBack += ClientContext_OnRspCallBack;
+        }
+    }
+
+
+    public void Dispose()
+    {
+        TradeClient.ClientContext.OnCallBack -= ClientContext_OnRspCallBack;
+    }
+
+    private async void ClientContext_OnRspCallBack(string name, object? data, RspInfoField? rspInfo)
+    {
+        callName = name;
+        
+        if (rspInfo == null)
+        {
+            message = JsonSerializer.Serialize(data);
+
+            Logger.LogInformation("{name},响应的数据为：{@data}", name, data);
+        }
+        else
+        {
+            message = rspInfo.ErrorMsg + JsonSerializer.Serialize(data);
+
+            Logger.LogInformation("{name},错误信息: {@rspInfo},响应的数据为：{@data}", name, rspInfo, data);
+        }
+
+        _ = InvokeAsync(() =>
+        {
+            StateHasChanged();
+        });
+
+        await ShowToast();
+    }
+}

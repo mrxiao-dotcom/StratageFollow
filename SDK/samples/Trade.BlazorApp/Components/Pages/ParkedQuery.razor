@@ -1,0 +1,199 @@
+﻿@page "/parkedQuery"
+@using Ctp.Sdk.Data.Fields
+@using Ctp.Sdk.Data.Enums
+@using Trade.Client.Core
+@rendermode InteractiveServer
+@implements IDisposable
+@inject ITradeClient TradeClient
+@inject TraderStore TraderStore
+
+<PageTitle>预埋单</PageTitle>
+
+<div class="container mt-4">
+    <h3>预埋单</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">预埋单信息</h4>
+                    <div class="mb-2">
+                        <label class="form-label">合约代码</label>
+                        <input type="text" class="form-control" @bind="parkedOrder.InstrumentId" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">买卖方向</label>
+                        <select class="form-select" @bind="parkedOrder.Direction">
+                            <option value="@DirectionType.Buy">买入</option>
+                            <option value="@DirectionType.Sell">卖出</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">开平标志</label>
+                        <select class="form-select" @bind="offsetFlag">
+                            <option value="0">开仓</option>
+                            <option value="1">平仓</option>
+                            <option value="3">平今</option>
+                            <option value="4">平昨</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">报单价格类型</label>
+                        <select class="form-select" @bind="parkedOrder.OrderPriceType">
+                            <option value="@OrderPriceTypeType.AnyPrice">市价</option>
+                            <option value="@OrderPriceTypeType.LimitPrice">限价</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">价格</label>
+                        <input type="number" class="form-control" @bind="parkedOrder.LimitPrice" step="0.01" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">数量</label>
+                        <input type="number" class="form-control" @bind="parkedOrder.VolumeTotalOriginal" min="1" />
+                    </div>
+                    <div class="mb-2">
+                        <button class="btn btn-primary me-2" @onclick="SubmitParkedOrder">提交预埋单</button>
+                        <button class="btn btn-secondary" @onclick="ResetForm">重置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">预埋单列表</h4>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>预埋单编号</th>
+                                    <th>合约代码</th>
+                                    <th>买卖方向</th>
+                                    <th>开平标志</th>
+                                    <th>价格类型</th>
+                                    <th>委托价格</th>
+                                    <th>委托数量</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if(parkedOrderList != null)
+                                {
+                                    foreach (var order in parkedOrderList)
+                                    {
+                                        <tr>
+                                            <td>@order.ParkedOrderId</td>
+                                            <td>@order.InstrumentId</td>
+                                            <td>@(order.Direction == DirectionType.Buy ? "买入" : "卖出")</td>
+                                            <td>@GetOffsetFlagText(order.GetFirstOffsetFlag())</td>
+                                            <td>@(order.OrderPriceType == OrderPriceTypeType.AnyPrice ? "市价" : "限价")</td>
+                                            <td>@order.LimitPrice</td>
+                                            <td>@order.VolumeTotalOriginal</td>
+                                            <td>@order.Status</td>
+                                            <td>
+                                                <button class="btn btn-danger btn-sm" @onclick="() => CancelParkedOrder(order)">删除</button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ParkedOrderField parkedOrder = new();
+    private char offsetFlag = '0';
+    private ParkedOrderField[]? parkedOrderList;
+
+    protected override void OnInitialized()
+    {
+        TradeClient.ClientContext.OnCallBack += OnCallBack;
+        QueryParkedOrders();
+    }
+
+    public void Dispose() 
+    {
+        TradeClient.ClientContext.OnCallBack -= OnCallBack;
+    }
+
+    private void OnCallBack(string name, object? data, RspInfoField? rspInfo)
+    {
+        switch (name)
+        {
+            case nameof(OnRspQryParkedOrder):
+                if (data is List<ParkedOrderField> orders)
+                {
+                    OnRspQryParkedOrder(orders);
+                }
+                break;
+            case "OnRspParkedOrderInsert":
+                if(rspInfo == null)
+                {
+                    QueryParkedOrders();
+                }
+                break;
+        }
+    }
+
+    private void OnRspQryParkedOrder(List<ParkedOrderField> orders)
+    {
+        parkedOrderList = orders.ToArray();
+
+        _ = InvokeAsync(() =>
+        {
+           StateHasChanged();
+        });
+    }
+
+    private void QueryParkedOrders()
+    {
+       TradeClient.ReqQryParkedOrder(new());
+    }
+
+    private void SubmitParkedOrder()
+    {
+        parkedOrder.CombOffsetFlag = offsetFlag.ToString();
+        parkedOrder.CombHedgeFlag = "1"; // 投机
+        parkedOrder.TimeCondition = TimeConditionType.GFD; // 当日有效
+        parkedOrder.VolumeCondition = VolumeConditionType.AV; // 任意数量成交
+        parkedOrder.MinVolume = 1; // 最小成交量
+        parkedOrder.ContingentCondition = ContingentConditionType.Immediately; // 立即触发
+        parkedOrder.StopPrice = 0; // 止损价
+        parkedOrder.ForceCloseReason = ForceCloseReasonType.NotForceClose; // 非强平
+        parkedOrder.IsAutoSuspend = 0; // 非自动挂起
+        TradeClient.ReqParkedOrderInsert(parkedOrder);
+        ResetForm();
+    }
+
+    private void CancelParkedOrder(ParkedOrderField order)
+    {
+        TradeClient.ReqRemoveParkedOrder(new RemoveParkedOrderField
+        {
+            ParkedOrderId = order.ParkedOrderId,
+        });
+    }
+
+    private void ResetForm()
+    {
+        parkedOrder = new ParkedOrderField();
+        offsetFlag = '0';
+    }
+
+    private string GetOffsetFlagText(OffsetFlagType offsetFlag)
+    {
+        return offsetFlag switch
+        {
+            OffsetFlagType.Open => "开仓",
+            OffsetFlagType.Close => "平仓",
+            OffsetFlagType.CloseToday => "平今",
+            OffsetFlagType.CloseYesterday => "平昨",
+            _ => "未知"
+        };
+    }
+}

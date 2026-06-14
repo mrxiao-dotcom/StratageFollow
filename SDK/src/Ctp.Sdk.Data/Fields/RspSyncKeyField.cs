@@ -1,0 +1,98 @@
+using Ctp.Sdk.Data.Enums;
+
+namespace Ctp.Sdk.Data.Fields;
+
+/// <summary>
+/// 交易核心向银期报盘发出密钥同步响应
+/// </summary>
+public class RspSyncKeyField
+{
+    /// <summary>
+    /// 业务功能码
+    /// </summary>
+    public string TradeCode { get; set; } = string.Empty;
+    /// <summary>
+    /// 银行代码
+    /// </summary>
+    public string BankId { get; set; } = string.Empty;
+    /// <summary>
+    /// 银行分支机构代码
+    /// </summary>
+    public string BankBranchId { get; set; } = string.Empty;
+    /// <summary>
+    /// 期商代码
+    /// </summary>
+    public string BrokerId { get; set; } = string.Empty;
+    /// <summary>
+    /// 期商分支机构代码
+    /// </summary>
+    public string BrokerBranchId { get; set; } = string.Empty;
+    /// <summary>
+    /// 交易日期
+    /// </summary>
+    public string TradeDate { get; set; } = string.Empty;
+    /// <summary>
+    /// 交易时间
+    /// </summary>
+    public string TradeTime { get; set; } = string.Empty;
+    /// <summary>
+    /// 银行流水号
+    /// </summary>
+    public string BankSerial { get; set; } = string.Empty;
+    /// <summary>
+    /// 交易系统日期
+    /// </summary>
+    public string TradingDay { get; set; } = string.Empty;
+    /// <summary>
+    /// 银期平台消息流水号
+    /// </summary>
+    public int PlateSerial { get; set; }
+    /// <summary>
+    /// 最后分片标志
+    /// </summary>
+    public LastFragmentType LastFragment { get; set; }
+    /// <summary>
+    /// 会话号
+    /// </summary>
+    public int SessionId { get; set; }
+    /// <summary>
+    /// 安装编号
+    /// </summary>
+    public int InstallId { get; set; }
+    /// <summary>
+    /// 用户标识
+    /// </summary>
+    public string UserId { get; set; } = string.Empty;
+    /// <summary>
+    /// 交易核心给银期报盘的消息
+    /// </summary>
+    public string Message { get; set; } = string.Empty;
+    /// <summary>
+    /// 渠道标志
+    /// </summary>
+    public string DeviceId { get; set; } = string.Empty;
+    /// <summary>
+    /// 期货公司银行编码
+    /// </summary>
+    public string BrokerIdByBank { get; set; } = string.Empty;
+    /// <summary>
+    /// 交易柜员
+    /// </summary>
+    public string OperNo { get; set; } = string.Empty;
+    /// <summary>
+    /// 请求编号
+    /// </summary>
+    public int RequestId { get; set; }
+    /// <summary>
+    /// 交易Id
+    /// </summary>
+    public int TId { get; set; }
+    /// <summary>
+    /// 错误代码
+    /// </summary>
+    public int ErrorId { get; set; }
+    /// <summary>
+    /// 错误信息
+    /// </summary>
+    public string ErrorMsg { get; set; } = string.Empty;
+}

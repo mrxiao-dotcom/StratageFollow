@@ -1,0 +1,259 @@
+﻿@page "/orderInsert"
+@using Ctp.Sdk.Data.Fields
+@using Ctp.Sdk.Data.Enums
+@using Trade.Client.Core
+@rendermode InteractiveServer
+@inject ITradeClient TradeClient
+@inject TraderStore TraderStore
+
+<PageTitle>期货报单</PageTitle>
+
+<div class="container mt-4">
+    <h3>期货报单</h3>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">报单信息</h4>
+                    <div class="mb-2">
+                        <label class="form-label">合约代码</label>
+                        <input type="text" class="form-control" @bind="inputOrder.InstrumentId" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">买卖方向</label>
+                        <select class="form-select" @bind="inputOrder.Direction">
+                            <option value="@DirectionType.Buy">买入</option>
+                            <option value="@DirectionType.Sell">卖出</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">开平标志</label>
+                        <select class="form-select" @bind="offsetFlag">
+                            <option value="0">开仓</option>
+                            <option value="1">平仓</option>
+                            <option value="3">平今</option>
+                            <option value="4">平昨</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">报单价格类型</label>
+                        <select class="form-select" @bind="inputOrder.OrderPriceType">
+                            <option value="@OrderPriceTypeType.AnyPrice">市价</option>
+                            <option value="@OrderPriceTypeType.LimitPrice">限价</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">价格</label>
+                        <input type="number" class="form-control" @bind="inputOrder.LimitPrice" step="0.01" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">数量</label>
+                        <input type="number" class="form-control" @bind="inputOrder.VolumeTotalOriginal" min="1" />
+                    </div>
+                    <div class="mb-2">
+                        <button class="btn btn-primary me-2" @onclick="SubmitOrder">提交报单</button>
+                        <button class="btn btn-secondary" @onclick="ResetForm">重置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <ul class="nav nav-tabs" id="orderTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="orders-tab" data-bs-toggle="tab" data-bs-target="#orders" type="button" role="tab" aria-controls="orders" aria-selected="true">委托记录</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="trades-tab" data-bs-toggle="tab" data-bs-target="#trades" type="button" role="tab" aria-controls="trades" aria-selected="false">成交记录</button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="orderTabsContent">
+                        <div class="tab-pane fade show active" id="orders" role="tabpanel" aria-labelledby="orders-tab">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>合约代码</th>
+                                            <th>买卖方向</th>
+                                            <th>开平标志</th>
+                                            <th>委托价格</th>
+                                            <th>委托数量</th>
+                                            <th>成交数量</th>
+                                            <th>剩余数量</th>
+                                            <th>委托状态</th>
+                                            <th>状态信息</th>
+                                            <th>委托时间</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if(orderList != null){
+                                            foreach (var order in orderList)
+                                            {
+                                                <tr>
+                                                    <td>@order.InstrumentId</td>
+                                                    <td>@(order.Direction == DirectionType.Buy ? "买入" : "卖出")</td>
+                                                    <td>@GetOffsetFlagText(order.GetFirstOffsetFlag())</td>
+                                                    <td>@order.LimitPrice</td>
+                                                    <td>@order.VolumeTotalOriginal</td>
+                                                    <td>@order.VolumeTraded</td>
+                                                    <td>@order.VolumeTotal</td>
+                                                    <td>@GetOrderStatusText(order.OrderStatus)</td>
+                                                    <td>@order.StatusMsg</td>
+                                                    <td>@order.InsertTime</td>
+                                                <td>
+                                                    @if (order.OrderStatus != OrderStatusType.AllTraded && order.OrderStatus != OrderStatusType.Canceled)
+                                                    {
+                                                        <button class="btn btn-danger btn-sm" @onclick="() => CancelOrder(order)">撤单</button>
+                                                    }
+                                                </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="trades" role="tabpanel" aria-labelledby="trades-tab">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>成交编号</th>
+                                            <th>合约代码</th>
+                                            <th>买卖方向</th>
+                                            <th>开平标志</th>
+                                            <th>成交价格</th>
+                                            <th>成交数量</th>
+                                            <th>成交时间</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if(tradeList != null){
+                                            foreach (var trade in tradeList)
+                                            {
+                                                <tr>
+                                                    <td>@trade.TradeId</td>
+                                                    <td>@trade.InstrumentId</td>
+                                                    <td>@(trade.Direction == DirectionType.Buy ? "买入" : "卖出")</td>
+                                                    <td>@GetOffsetFlagText(trade.OffsetFlag)</td>
+                                                    <td>@trade.Price</td>
+                                                    <td>@trade.Volume</td>
+                                                    <td>@trade.TradeTime</td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private InputOrderField inputOrder = new();
+    private char offsetFlag = '0';
+    private OrderField[]? orderList;
+    private TradeField[]? tradeList;
+
+    protected override void OnInitialized()
+    {
+        TraderStore.SubscribeOrder((list) =>
+        {
+            OnRtnOrder(TraderStore.OrderList);
+        });
+        TraderStore.SubscribeTrade((list) =>
+        {
+            OnRtnTrade(TraderStore.TradeList);
+        });
+
+        OnRtnOrder(TraderStore.OrderList);
+        OnRtnTrade(TraderStore.TradeList);
+    }
+
+    private void OnRtnTrade(IEnumerable<TradeField> trades)
+    {
+        tradeList = trades.ToArray();
+        _ = InvokeAsync(() =>
+        {
+            StateHasChanged();
+        });
+    }
+
+    private void OnRtnOrder(IEnumerable<OrderField> orders)
+    {
+        orderList = orders.ToArray();
+        _ = InvokeAsync(() =>
+        {
+            StateHasChanged();
+        });
+    }
+
+    private void SubmitOrder()
+    {
+        inputOrder.CombOffsetFlag = offsetFlag.ToString();
+        inputOrder.CombHedgeFlag = "1"; // 投机
+        inputOrder.TimeCondition = TimeConditionType.GFD; // 当日有效
+        inputOrder.VolumeCondition = VolumeConditionType.AV; // 任意数量
+        inputOrder.ContingentCondition = ContingentConditionType.Immediately; // 立即
+        inputOrder.ForceCloseReason = ForceCloseReasonType.NotForceClose; // 非强平
+        inputOrder.IsAutoSuspend = 0; // 非自动挂起
+        inputOrder.UserForceClose = 0; // 用户非强评
+
+        TradeClient.ReqOrderInsert(inputOrder);
+    }
+
+    private void ResetForm()
+    {
+        inputOrder = new InputOrderField();
+        offsetFlag = '0';
+    }
+
+    private string GetOffsetFlagText(OffsetFlagType offsetFlag)
+    {
+        return offsetFlag switch
+        {
+            OffsetFlagType.Open => "开仓",
+            OffsetFlagType.Close => "平仓",
+            OffsetFlagType.CloseToday => "平今",
+            OffsetFlagType.CloseYesterday => "平昨",
+            _ => "未知"
+        };
+    }
+
+    private string GetOrderStatusText(OrderStatusType status)
+    {
+        return status switch
+        {
+            OrderStatusType.AllTraded => "全部成交",
+            OrderStatusType.PartTradedQueueing => "部分成交还在队列中",
+            OrderStatusType.PartTradedNotQueueing => "部分成交不在队列中",
+            OrderStatusType.NoTradeQueueing => "未成交还在队列中",
+            OrderStatusType.NoTradeNotQueueing => "未成交不在队列中",
+            OrderStatusType.Canceled => "已撤单",
+            OrderStatusType.Unknown => "未知",
+            _ => "未知"
+        };
+    }
+
+    private void CancelOrder(OrderField order)
+    {
+        var actionField = new InputOrderActionField
+        {
+            InstrumentId = order.InstrumentId,
+            ExchangeId = order.ExchangeId,
+            OrderSysId = order.OrderSysId,
+            ActionFlag = ActionFlagType.Delete,
+            FrontId = order.FrontId,
+            SessionId = order.SessionId,
+            OrderRef = order.OrderRef
+        };
+
+        TradeClient.ReqOrderAction(actionField);
+    }
+}

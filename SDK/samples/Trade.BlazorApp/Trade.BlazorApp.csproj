@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>13d98901-b09b-4d29-9dd1-64d30b63e84d</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfileContext>..\..</DockerfileContext>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
+	<PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
+	<PackageReference Include="Serilog.Settings.Configuration" Version="9.0.0" />
+	<PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ctp.Sdk.Data\Ctp.Sdk.Data.csproj" />
+    <ProjectReference Include="..\..\src\Ctp.Sdk.Trade\Ctp.Sdk.Trade.csproj" />
+    <ProjectReference Include="..\..\src\Trade.Client.Core\Trade.Client.Core.csproj" />
+  </ItemGroup>
+
+</Project>

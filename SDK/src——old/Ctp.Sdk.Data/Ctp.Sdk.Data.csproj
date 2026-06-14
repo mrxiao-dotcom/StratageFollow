@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\sdk.props" />
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	<AssemblyVersion>$(AssemblyVersion)</AssemblyVersion>
+	<FileVersion>$(FileVersion)</FileVersion>
+	<Version>$(Version)</Version>
+	<Authors>$(Authors)</Authors>
+	<PackageOutputPath>../../nugets</PackageOutputPath>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

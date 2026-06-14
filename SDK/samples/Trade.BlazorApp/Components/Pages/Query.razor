@@ -1,0 +1,363 @@
+﻿@page "/query"
+@using Trade.Client.Core
+
+@rendermode InteractiveServer
+@inject ITradeClient TradeClient
+
+<PageTitle>查询模块</PageTitle>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <h5>通知查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTradingNotice">查询交易通知</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryNotice">查询客户通知</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>交易查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTrade">查询成交</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryParkedOrder">查询服务器预埋单</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryParkedOrderAction">查询服务器预埋撤单</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryOrder">查询报单</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqOrderActionForQry">撤销查询的报单回报</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>资金持仓查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTradingAccount">查询资金账户</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInvestorPosition">查询投资者持仓</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInvestorPositionDetail">查询投资者持仓明细</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>费率查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryExchangeMarginRate">查询交易所保证金率</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInstrumentMarginRate">查询合约保证金率</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInstrumentCommissionRate">查询合约手续费率</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryMMInstrumentCommissionRate">查询做市商合约手续费率</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryMMOptionInstrCommRate">查询做市商期权合约手续费</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInstrumentOrderCommRate">查询报单手续费</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryOptionInstrCommRate">查询期权合约手续费</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>合约及行情查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInstrument">查询合约</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryDepthMarketData">查询行情</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryForQuote">查询询价</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryQuote">查询报价</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>结算查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQrySettlementInfo">查询投资者结算结果</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQrySettlementInfoConfirm">查询结算信息确认</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>银期转账查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTransferSerial">查询转帐流水</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTransferBank">查询转帐银行</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQueryBankAccountMoneyByFuture">查询银行余额</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryAccountregister">查询银期签约关系</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryContractBank">查询签约银行</button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <h5>其他查询</h5>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryExecOrder">查询执行宣告</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryTradingCode">查询交易编码</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryProductGroup">查询产品组</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInvestUnit">查询投资者单元</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryBrokerTradingParams">查询经纪公司交易参数</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryMaxOrderVolume">查询最大报单数量</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryClassifiedInstrument">查询分类合约</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryCombPromotionParam">查询组合优惠比例</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryInvestorProductGroupMargin">查询投资者品种/跨品种保证金</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryExchangeMarginRateAdjust">查询交易所调整保证金率</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryRiskSettleInvstPosition">查询风险结算投资者持仓</button>
+        </div>
+        <div class="col-md-3 mb-2">
+            <button class="btn btn-primary w-100" @onclick="ReqQryRiskSettleProductStatus">查询风险结算产品状态</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void ReqQryTradingNotice()
+    {
+        TradeClient.ReqQryTradingNotice(new());
+    }
+
+    private void ReqQryNotice() 
+    {
+        TradeClient.ReqQryNotice(new());
+    }
+
+    private void ReqQryTrade()
+    {
+        TradeClient.ReqQryTrade(new());
+    }
+
+    private void ReqQryParkedOrder()
+    {
+        TradeClient.ReqQryParkedOrder(new());
+    }
+
+    private void ReqQryParkedOrderAction()
+    {
+        TradeClient.ReqQryParkedOrderAction(new());
+    }
+
+    private void ReqQryOrder()
+    {
+        TradeClient.ReqQryOrder(new());
+    }
+
+    private void ReqOrderActionForQry()
+    {
+        TradeClient.ReqOrderAction(new());
+    }
+
+    private void ReqQryTradingAccount()
+    {
+        TradeClient.ReqQryTradingAccount(new());
+    }
+
+    private void ReqQryInvestorPosition()
+    {
+        TradeClient.ReqQryInvestorPosition(new());
+    }
+
+    private void ReqQryInvestorPositionDetail()
+    {
+        TradeClient.ReqQryInvestorPositionDetail(new());
+    }
+
+    private void ReqQryExchangeMarginRate()
+    {
+        TradeClient.ReqQryExchangeMarginRate(new());
+    }
+
+    private void ReqQryInstrumentMarginRate()
+    {
+        TradeClient.ReqQryInstrumentMarginRate(new());
+    }
+
+    private void ReqQryInstrumentCommissionRate()
+    {
+        TradeClient.ReqQryInstrumentCommissionRate(new());
+    }
+
+    private void ReqQryMMInstrumentCommissionRate()
+    {
+        TradeClient.ReqQryMMInstrumentCommissionRate(new());
+    }
+
+    private void ReqQryMMOptionInstrCommRate()
+    {
+        TradeClient.ReqQryMMOptionInstrCommRate(new());
+    }
+
+    private void ReqQryInstrumentOrderCommRate()
+    {
+        TradeClient.ReqQryInstrumentOrderCommRate(new());
+    }
+
+    private void ReqQryOptionInstrCommRate()
+    {
+        TradeClient.ReqQryOptionInstrCommRate(new());
+    }
+
+    private void ReqQryInstrument()
+    {
+        TradeClient.ReqQryInstrument(new());
+    }
+
+    private void ReqQrySettlementInfo()
+    {
+        TradeClient.ReqQrySettlementInfo(new());
+    }
+
+    private void ReqQryTransferSerial()
+    {
+        TradeClient.ReqQryTransferSerial(new());
+    }
+
+    private void ReqQryForQuote()
+    {
+        TradeClient.ReqQryForQuote(new());
+    }
+
+    private void ReqQryQuote()
+    {
+        TradeClient.ReqQryQuote(new());
+    }
+
+    private void ReqQryExecOrder()
+    {
+        TradeClient.ReqQryExecOrder(new());
+    }
+
+    private void ReqQryTransferBank()
+    {
+        TradeClient.ReqQryTransferBank(new());
+    }
+
+    private void ReqQryTradingCode()
+    {
+        TradeClient.ReqQryTradingCode(new());
+    }
+
+    private void ReqQrySettlementInfoConfirm()
+    {
+        TradeClient.ReqQrySettlementInfoConfirm(new());
+    }
+
+    private void ReqQryProductGroup()
+    {
+        TradeClient.ReqQryProductGroup(new());
+    }
+
+    private void ReqQryInvestUnit()
+    {
+        TradeClient.ReqQryInvestUnit(new());
+    }
+
+    private void ReqQueryBankAccountMoneyByFuture()
+    {
+        TradeClient.ReqQueryBankAccountMoneyByFuture(new());
+    }
+
+    private void ReqQryBrokerTradingParams()
+    {
+        TradeClient.ReqQryBrokerTradingParams(new());
+    }
+
+    private void ReqQryMaxOrderVolume()
+    {
+        TradeClient.ReqQryMaxOrderVolume(new());
+    }
+
+    private void ReqQryClassifiedInstrument()
+    {
+        TradeClient.ReqQryClassifiedInstrument(new());
+    }
+
+    private void ReqQryCombPromotionParam()
+    {
+        TradeClient.ReqQryCombPromotionParam(new());
+    }
+
+    private void ReqQryInvestorProductGroupMargin()
+    {
+        TradeClient.ReqQryInvestorProductGroupMargin(new());
+    }
+
+    private void ReqQryExchangeMarginRateAdjust()
+    {
+        TradeClient.ReqQryExchangeMarginRateAdjust(new());
+    }
+
+    private void ReqQryRiskSettleInvstPosition()
+    {
+        TradeClient.ReqQryRiskSettleInvstPosition(new());
+    }
+
+    private void ReqQryRiskSettleProductStatus()
+    {
+        TradeClient.ReqQryRiskSettleProductStatus(new());
+    }
+
+    private void ReqQryAccountregister()
+    {
+        TradeClient.ReqQryAccountregister(new());
+    }
+
+    private void ReqQryContractBank()
+    {
+        TradeClient.ReqQryContractBank(new());
+    }
+
+    private void ReqQryDepthMarketData()
+    {
+        TradeClient.ReqQryDepthMarketData(new());
+    }
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StrategyFollow/StrategyFollow.csproj" />
+  </Folder>
+</Solution>

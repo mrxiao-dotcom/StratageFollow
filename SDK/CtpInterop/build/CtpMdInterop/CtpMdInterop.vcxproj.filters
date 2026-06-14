@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="18.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="D:\CSharpProjects\CtpData\SDK\CtpInterop\CtpMdInterop\CtpMdUserApi.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="D:\CSharpProjects\CtpData\SDK\CtpInterop\CtpMdInterop\AgentMdSpi.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="D:\CSharpProjects\CtpData\SDK\CtpInterop\CtpMdInterop\CtpMdUserApi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="D:\CSharpProjects\CtpData\SDK\CtpInterop\CtpMdInterop\AgentMdSpi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CustomBuild Include="D:\CSharpProjects\CtpData\SDK\CtpInterop\CtpMdInterop\CMakeLists.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{6AF0F591-BA94-3BE0-9825-C5DE3C1BE44F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{625A2950-B7BC-3544-A8A2-6A2255BBFA99}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

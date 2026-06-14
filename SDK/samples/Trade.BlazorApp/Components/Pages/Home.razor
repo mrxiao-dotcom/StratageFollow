@@ -1,0 +1,130 @@
+﻿@page "/"
+@using Ctp.Sdk.Data.Fields
+@using Trade.Client.Core
+@using Trade.Client.Core.Enums
+@implements IDisposable
+@rendermode InteractiveServer
+
+<PageTitle>Home</PageTitle>
+
+@if (rspUserLoginField != null)
+{
+    <p role="status">客户端状态: @tradeClientStatus</p>
+    <p role="status">连接信息:@rspUserLoginField.FrontId @rspUserLoginField.SessionId</p>
+    <p role="status">账号ID:@rspUserLoginField.UserId</p>
+    <p role="status">交易日:@rspUserLoginField.TradingDay</p>
+    <p role="status">登录时间:@rspUserLoginField.LoginTime</p>
+    <p role="status">最大单号:@rspUserLoginField.MaxOrderRef</p>
+    <p role="status">交易系统名称:@rspUserLoginField.SystemName</p>
+    <p role="status">后台版本信息:@rspUserLoginField.SysVersion</p>
+}
+
+<button class="btn btn-primary" @onclick="Start">启动</button>
+<button class="btn btn-primary" @onclick="Stop">停止</button>
+
+@if (tradeClientStatus == TradeClientStatus.Logined)
+{
+    <div style="margin-top:20px">
+        <button class="btn btn-primary" @onclick="ReqSettlementInfoConfirm">结算单确认请求</button>
+    </div>
+
+    <div class="mb-3" style="margin-top:20px">
+        <label class="form-label">
+            旧密码:
+            <InputText class="form-control" @bind-Value="oldPassword" />
+        </label>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">
+            新密码:
+            <InputText class="form-control" @bind-Value="newPassword" />
+        </label>
+    </div>
+
+    <button class="btn btn-primary" @onclick="ReqUserPasswordUpdate">用户口令更新请求</button>
+    <button class="btn btn-primary" @onclick="ReqTradingAccountPasswordUpdate">资金账户口令更新请求</button>
+}
+
+
+@code{
+    [Inject]
+    protected ITradeClient TradeClient { get; set; } = default!;
+
+    private TradeClientStatus tradeClientStatus;
+    private RspUserLoginField? rspUserLoginField;
+
+    private string oldPassword = string.Empty;
+    private string newPassword = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        rspUserLoginField = TradeClient.ClientContext.RspUserLogin;
+
+        tradeClientStatus = TradeClient.ClientContext.TradeClientStatus;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            TradeClient.ClientContext.OnLoginSuccess += TradeClient_OnLoginSuccess;
+            TradeClient.ClientContext.OnTradeClientStatusChanged += TradeClient_OnTradeClientStatusChanged;
+        }
+    }
+
+    public void Dispose()
+    {
+        TradeClient.ClientContext.OnLoginSuccess -= TradeClient_OnLoginSuccess;
+        TradeClient.ClientContext.OnTradeClientStatusChanged -= TradeClient_OnTradeClientStatusChanged;
+    }
+
+    private void TradeClient_OnLoginSuccess(RspUserLoginField obj)
+    {
+        _ = InvokeAsync(() => { 
+            rspUserLoginField = obj;
+            StateHasChanged();
+        });
+    }
+
+    private void TradeClient_OnTradeClientStatusChanged(TradeClientStatus oldStatus,TradeClientStatus status)
+    {
+        _ = InvokeAsync(() =>
+        {
+            tradeClientStatus = status;
+            StateHasChanged();
+        }); 
+    }
+
+    private void Start()
+    {
+        TradeClient.Start();
+    }
+
+    private void Stop()
+    {
+        TradeClient.Stop();
+    }
+
+    private void ReqSettlementInfoConfirm()
+    {
+        TradeClient.ReqSettlementInfoConfirm(new SettlementInfoConfirmField());
+    }
+
+    private void ReqUserPasswordUpdate()
+    {
+        TradeClient.ReqUserPasswordUpdate(new UserPasswordUpdateField 
+        {
+            OldPassword = oldPassword,
+            NewPassword = newPassword
+        });
+    }
+
+    private void ReqTradingAccountPasswordUpdate()
+    {
+        TradeClient.ReqTradingAccountPasswordUpdate(new TradingAccountPasswordUpdateField
+        {
+            OldPassword = oldPassword,
+            NewPassword = newPassword
+        });
+    }
+}

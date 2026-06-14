@@ -1,0 +1,91 @@
+﻿using Ctp.Sdk.Data.Enums;
+using System.Runtime.InteropServices;
+
+namespace Ctp.Sdk.Data.Structs;
+
+/// <summary>
+///输入的申请组合
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public struct CThostFtdcInputCombActionField
+{
+    ///<summary>
+    ///经纪公司代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 11)]
+    public string BrokerId;
+    ///<summary>
+    ///投资者代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 13)]
+    public string InvestorId;
+    /// <summary>
+    /// 保留的无效字段(合约代码)
+    /// </summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 31)]
+    public string Reserve1;    //6.5.1以上
+    ///<summary>
+    ///组合引用
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 13)]
+    public string CombActionRef;
+    ///<summary>
+    ///用户代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)]
+    public string UserId;
+    ///<summary>
+    ///买卖方向
+    ///</summary>
+    public DirectionType Direction;
+    ///<summary>
+    ///数量
+    ///</summary>
+    public int Volume;
+    ///<summary>
+    ///组合指令方向
+    ///</summary>
+    public CombDirectionType CombDirection;
+    ///<summary>
+    ///投机套保标志
+    ///</summary>
+    public HedgeFlagType HedgeFlag;
+    ///<summary>
+    ///交易所代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 9)]
+    public string ExchangeId;
+    /// <summary>
+    /// 保留的无效字段(IP地址)
+    /// </summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 16)]
+    public string Reserve2;    //6.5.1以上
+    ///<summary>
+    ///Mac地址
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 21)]
+    public string MacAddress;
+    ///<summary>
+    ///投资单元代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 17)]
+    public string InvestUnitId;
+    ///<summary>
+    ///前置编号
+    ///</summary>
+    public int FrontId;
+    ///<summary>
+    ///会话编号
+    ///</summary>
+    public int SessionId;
+    ///<summary>
+    ///合约代码
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 81)]
+    public string InstrumentId;
+    ///<summary>
+    ///IP地址
+    ///</summary>
+    [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 33)]
+    public string IPAddress;
+}

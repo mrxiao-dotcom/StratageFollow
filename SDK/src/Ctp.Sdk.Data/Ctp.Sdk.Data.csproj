@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\sdk.props" />
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	<AssemblyVersion>$(AssemblyVersion)</AssemblyVersion>
+	<FileVersion>$(FileVersion)</FileVersion>
+	<Version>$(Version)</Version>
+	<Authors>$(Authors)</Authors>
+	<PackageOutputPath>../../nugets</PackageOutputPath>
+	<GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<Compile Remove="..\..\src——old\**" />
+  </ItemGroup>
+</Project>
